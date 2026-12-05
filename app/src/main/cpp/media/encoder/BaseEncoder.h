@@ -21,7 +21,7 @@ private:
     // 编码格式 ID
     AVCodecID m_codec_id;
     // 编码器
-    AVCodec *m_codec = NULL;
+    const AVCodec *m_codec = NULL;
 
     // 编码上下文
     // 编码数据包

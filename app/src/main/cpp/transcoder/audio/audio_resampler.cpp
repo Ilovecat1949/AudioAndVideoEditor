@@ -22,23 +22,25 @@ bool AudioResampler::init(int inSampleRate, int inChannels, int inSampleFmt,
     this->outChannels = outChannels;
     this->outSampleFmt = static_cast<AVSampleFormat>(outSampleFmt);
 
-    // FFmpeg 4.x: 获取 64 位无符号整数表示的声道布局
-    int64_t inLayout = av_get_default_channel_layout(inChannels);
-    int64_t outLayout = av_get_default_channel_layout(outChannels);
+    AVChannelLayout inLayout  ;
+    AVChannelLayout outLayout ;
+    av_channel_layout_default(&inLayout,  inChannels);
+    av_channel_layout_default(&outLayout, outChannels);
 
     // 动态传入输入的 inSampleFmt 与输出的 outSampleFmt
-    swrCtx = swr_alloc_set_opts(
-            nullptr,
-            outLayout, this->outSampleFmt, outSampleRate,
-            inLayout,  this->inSampleFmt,  inSampleRate,
-            0, nullptr
-    );
+    int ret = swr_alloc_set_opts2(
+            &swrCtx,                      // SwrContext**，内部会 alloc
+            &outLayout, this->outSampleFmt, outSampleRate,   // 注意取地址 &
+            &inLayout,  this->inSampleFmt,  inSampleRate,     // 注意取地址 &
+            0, nullptr);
 
-    if (!swrCtx) {
+    if (ret < 0) {
         LOGE("Failed to allocate SwrContext");
         return false;
     }
-
+// 用完这两个 layout 后 uninit（如果后面不再用）
+    av_channel_layout_uninit(&inLayout);
+    av_channel_layout_uninit(&outLayout);
     if (swr_init(swrCtx) < 0) {
         LOGE("Failed to initialize SwrContext");
         swr_free(&swrCtx);

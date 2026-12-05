@@ -38,7 +38,7 @@ void BaseDecoder::DoneDecode() {
     }
     // 关闭解码器
     if (m_codec_ctx != NULL) {
-        avcodec_close(m_codec_ctx);
+//        avcodec_close(m_codec_ctx);
         avcodec_free_context(&m_codec_ctx);
         m_codec_ctx=NULL;
     }

@@ -94,16 +94,18 @@ void FFmpegCommandsTask::ffmpeg_exec() {
 //                            mtx.unlock();
                         }
     );
-    set_exit_program_fun([](int ret){
-        m_ret=ret;
-        longjmp(buf,-1);
-    });
-    if(setjmp(buf)!=0){
-        job_flag=1;
-        LOGI(TAG, "FFmpegCommandsTask EXIT  %d",m_ret);
-        return ;
-    }
-    main(argc, argv);
+//    set_exit_program_fun([](int ret){
+//        m_ret=ret;
+//        longjmp(buf,-1);
+//    });
+//    if(setjmp(buf)!=0){
+//        job_flag=1;
+//        LOGI(TAG, "FFmpegCommandsTask EXIT  %d",m_ret);
+//        return ;
+//    }
+    m_ret=main(argc, argv);
+    job_flag=1;
+    LOGI(TAG, "FFmpegCommandsTask EXIT  %d",m_ret);
 }
 
 

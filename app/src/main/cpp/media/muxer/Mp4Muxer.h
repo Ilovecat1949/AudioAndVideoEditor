@@ -9,6 +9,7 @@
 #include <mutex>
 extern "C" {
 #include <libavformat/avformat.h>
+#include "libavcodec/avcodec.h"
 };
 class Mp4Muxer {
 private:

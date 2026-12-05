@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">音视频编辑器</string>
+    <string name="app_name">轻简音视频编辑器</string>
 <!--    <string name="app_version">1.0.1</string>-->
     <string name="size_for_video_encoding_task_text">每个任务编码视频的缓存空间</string>
     <string name="size_for_audio_encoding_task_text">每个任务编码音频的缓存空间</string>
@@ -188,7 +188,9 @@
     <string name="feedback_text4">欢迎使用本应用！您可以通过下面项目地址、邮箱、群聊号、表单与我们联系</string>
     <string name="contact_developer">联系开发者</string>
     <string name="video_encoding">视频重编码</string>
+    <string name="video_reencode_hw">视频重编码（硬件加速）</string>
     <string name="audio_encoding">音频重编码</string>
+    <string name="audio_encoding_fdk">音频重编码(FDK)</string>
     <string name="reset_resolution">重置分辨率</string>
     <string name="reset_video_bitrate">重置视频码率</string>
     <string name="reset_audio_bitrate">重置音频码率</string>

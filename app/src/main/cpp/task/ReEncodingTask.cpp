@@ -99,7 +99,7 @@ int ReEncodingTask::taskInit() {
         m_a_encoder->setTargetPara(
                 m_audio_decoder->getSampleFmt(),
                 m_audio_decoder->getSampleRate(),
-                m_audio_decoder->getChannelLayout(),
+                m_audio_decoder->getChLayout(),
                 m_audio_decoder->getChannels(),
                 m_audio_decoder->getBitRate(),
                 m_audio_decoder->getProfile()

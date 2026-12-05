@@ -14,11 +14,11 @@
 #include <cstring>
 extern "C" int main(int argc, char **argv);
 extern "C" void set_ffmpeg_cancel_flag(int flag);
-extern "C" void set_exit_program_fun(void (*cb)(int ret));
+//extern "C" void set_exit_program_fun(void (*cb)(int ret));
 extern "C" double get_ffmpeg_progress_time();
-static jmp_buf buf2;
-static std::mutex mtx2;
-static int m_ret2=0;
+//static jmp_buf buf2;
+//static std::mutex mtx2;
+//static int m_ret2=0;
 static std::fstream ffmpeg_log_file2;
 static char * log_str=NULL;
 extern "C" {
@@ -46,6 +46,7 @@ private:
     int job_flag=0;
     float progress_num=0;
     int64_t target_duration=0;
+    int m_ret=0;
     void ffmpeg_exec();
     // 函数用于将时间字符串（格式：HH:MM:SS.mmm）转换为毫秒
     int64_t timeToMilliseconds(const std::string& timeStr) {

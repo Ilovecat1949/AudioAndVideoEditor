@@ -1,4 +1,4 @@
-# 音视频编辑器
+# 轻简音视频编辑器
 
 ![Image](app/src/main/ic_launcher-playstore.png)  
 
@@ -10,7 +10,7 @@
 有什么意见或者建议欢迎邮箱联系我。  
 本项目支持简体中文和英语两种语言，可以在设置里面切换语言。
 ## 开发和运行环境
-本项目由Android Studio开发，编程语言是Kotlin和C++，FFmpeg版本是4.2.11。  
+本项目由Android Studio开发，编程语言是Kotlin和C++，FFmpeg版本是9.1。  
 本项目支持Android 10到Android 16的Android系统，在我自己的x86_64的Android 16虚拟机和arm64-v8a的Android 14的真机跑通过。       
 已适配 16KB Page Size。     
 本项目应用运行需获取文件读写权限和通知权限。文件读写权限用于读取本机音视频文件和生成新的音视频文件，是必需的权限。      

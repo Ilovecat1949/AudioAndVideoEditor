@@ -9,7 +9,7 @@ int FFAudioFifo::init(AVCodecContext *codec_ctx) {
     /* Create the FIFO buffer based on the specified output sample format. */
     codec_context=codec_ctx;
     if (!(fifo = av_audio_fifo_alloc(codec_context->sample_fmt,
-                                     codec_context->channels, 1))) {
+                                     codec_context->ch_layout.nb_channels, 1))) {
 //        fprintf(stderr, "Could not allocate FIFO\n");
         LOGI(TAG,"Could not allocate FIFO\n")
         return AVERROR(ENOMEM);
@@ -55,10 +55,10 @@ int FFAudioFifo::init_frame(AVFrame **frame, int frame_size) {
      * Default channel layouts based on the number of channels
      * are assumed for simplicity. */
     (*frame)->nb_samples     = frame_size;
-    (*frame)->channel_layout = codec_context->channel_layout;
+    av_channel_layout_copy(&(*frame)->ch_layout, &codec_context->ch_layout);
     (*frame)->format         = codec_context->sample_fmt;
     (*frame)->sample_rate    = codec_context->sample_rate;
-    (*frame)->channels    = codec_context->channels;
+//    (*frame)->ch_layout.nb_channels    = codec_context->ch_layout.nb_channels;
     /* Allocate the samples of the created frame. This call will make
      * sure that the audio frame can hold as many samples as specified. */
     if ((error = av_frame_get_buffer(*frame, 0)) < 0) {

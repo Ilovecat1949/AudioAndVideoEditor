@@ -70,7 +70,7 @@ protected:
     // 解码信息上下文
     AVFormatContext *m_format_ctx = NULL;
     // 解码器
-    AVCodec *m_codec = NULL;
+    const AVCodec *m_codec = NULL;
     // 解码器上下文
     AVCodecContext *m_codec_ctx = NULL;
     // 待解码包

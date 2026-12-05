@@ -4,7 +4,7 @@
     "type": "APK",
     "kind": "Directory"
   },
-  "applicationId": "com.example.audioandvideoeditor",
+  "applicationId": "com.lovecatstack.audioandvideoeditor",
   "variantName": "release",
   "elements": [
     {
@@ -16,8 +16,8 @@
         }
       ],
       "attributes": [],
-      "versionCode": 12,
-      "versionName": "1.0.12",
+      "versionCode": 13,
+      "versionName": "1.0.13",
       "outputFile": "app-x86_64-release.apk"
     },
     {
@@ -29,8 +29,8 @@
         }
       ],
       "attributes": [],
-      "versionCode": 12,
-      "versionName": "1.0.12",
+      "versionCode": 13,
+      "versionName": "1.0.13",
       "outputFile": "app-arm64-v8a-release.apk"
     }
   ],

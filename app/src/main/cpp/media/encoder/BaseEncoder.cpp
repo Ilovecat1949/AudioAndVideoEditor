@@ -134,7 +134,7 @@ BaseEncoder::~BaseEncoder() {
         //m_encoded_pkt = NULL;
     }
     if (m_codec_ctx != NULL) {
-        avcodec_close(m_codec_ctx);
+//        avcodec_close(m_codec_ctx);
         avcodec_free_context(&m_codec_ctx);
     }
 }

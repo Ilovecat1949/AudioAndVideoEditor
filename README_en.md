@@ -1,4 +1,4 @@
-# AudioAndVideoEditor
+# Qingjian Video Editor
 
 ![Image](app/src/main/ic_launcher-playstore.png)  
 
@@ -14,7 +14,7 @@ Feel free to send me your feedback and suggestions via email.
 This project supports both Simplified Chinese and English, and the language can be switched in Settings.
 
 # Development & Runtime Environment
-The project is developed using Android Studio, with Kotlin and C++ as its programming languages. The FFmpeg version used is 4.2.11.
+The project is developed using Android Studio, with Kotlin and C++ as its programming languages. The FFmpeg version used is 9.1  .
 
 It supports Android 10 through Android 16. It has been tested successfully on an x86_64 Android 16 virtual machine and an arm64-v8a Android 14 physical device.
 16KB Page Size is supported.

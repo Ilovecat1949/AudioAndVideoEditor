@@ -51,7 +51,7 @@ void FFmpegServiceTask::release() {
         ffmpeg_log_file2.write("\n", sizeof(char));
 //        ffmpeg_log_file2.write(END_TAG, sizeof(char)* strlen(END_TAG));
         char end_info[100] = {0};
-        sprintf(end_info, "FFmpegServiceTask EXIT  %d",m_ret2);
+        sprintf(end_info, "FFmpegServiceTask EXIT  %d",m_ret);
         ffmpeg_log_file2.write(end_info, sizeof(char)* strlen(end_info));
         ffmpeg_log_file2.flush();
         ffmpeg_log_file2.close();
@@ -92,7 +92,7 @@ int FFmpegServiceTask::getState() {
     if(job_flag!=0 && cancel_flag!=0){
         return 2;
     }
-    else if(job_flag!=0 && m_ret2==1){
+    else if(job_flag!=0 && m_ret==1){
         return -1;
     }
     else{
@@ -123,16 +123,19 @@ void FFmpegServiceTask::ffmpeg_exec() {
 //                            mtx2.unlock();
                         }
     );
-    set_exit_program_fun([](int ret){
-        m_ret2=ret;
-        longjmp(buf2,-1);
-    });
-    if(setjmp(buf2)!=0){
-        job_flag=1;
-        LOGI(TAG, "FFmpegServiceTask EXIT  %d",m_ret2);
-        return ;
-    }
-    main(argc, argv);
+//    set_exit_program_fun([](int ret){
+//        m_ret2=ret;
+//        longjmp(buf2,-1);
+//    });
+//    if(setjmp(buf2)!=0){
+//        job_flag=1;
+//        LOGI(TAG, "FFmpegServiceTask EXIT  %d",m_ret2);
+//        return ;
+//    }
+    m_ret=main(argc, argv);
+    job_flag=1;
+    LOGI(TAG, "FFmpegServiceTask EXIT  %d",m_ret);
+
 }
 
 

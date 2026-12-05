@@ -19,7 +19,7 @@ private:
     void InitFrame();
     AVSampleFormat m_sample_fmt;
     int m_sample_rate=-1;
-    uint64_t m_channel_layout;
+    AVChannelLayout  m_ch_layout;
     int m_channels=-1;
     int64_t m_bit_rate=-1;
     int m_profile=-1;
@@ -45,14 +45,14 @@ public:
     void setTargetPara(
             AVSampleFormat sample_fmt,
             int sample_rate,
-            uint64_t channel_layout,
+            AVChannelLayout ch_layout,
             int channels,
             int64_t bit_rate,
             int profile
             ){
         m_sample_fmt=sample_fmt;
         m_sample_rate=sample_rate;
-        m_channel_layout=channel_layout;
+        av_channel_layout_copy(&m_ch_layout, &ch_layout);
         m_channels=channels;
         m_bit_rate=bit_rate;
         m_profile =profile ;

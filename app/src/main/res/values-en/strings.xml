@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">AudioAndVideoEditor</string>
+    <string name="app_name">Qingjian Video Editor</string>
 <!--    <string name="app_version">1.0.1</string>-->
     <string name="size_for_video_encoding_task_text">Cache space for encoding videos for each task</string>
     <string name="size_for_audio_encoding_task_text">Cache space for encoding audio for each task</string>
@@ -194,7 +194,9 @@ Email: running_in_storm@qq.com\n
     <string name="feedback_text4">Welcome to use this application! You can contact us through the following project address, email, group chat number, and form</string>
     <string name="contact_developer">Contact the developer</string>
     <string name="video_encoding">Video encoding</string>
+    <string name="video_reencode_hw">Video re-encoding (hardware accelerated)</string>
     <string name="audio_encoding">Audio encoding</string>
+    <string name="audio_encoding_fdk">Audio encoding(FDK)</string>
     <string name="reset_resolution">Reset resolution</string>
     <string name="reset_video_bitrate">Reset video bitrate</string>
     <string name="reset_audio_bitrate">Reset Audio bitrate</string>

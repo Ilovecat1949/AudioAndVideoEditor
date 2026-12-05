@@ -152,7 +152,7 @@ std::string AudioAndVideoInfo::getStrInfo() {
         ss << "sample_rate:" << stream->codecpar->sample_rate << "\n";
 
         // 兼容现代 FFmpeg 的声道获取方案
-        int channels = stream->codecpar->channels;
+        int channels = stream->codecpar->ch_layout.nb_channels;
         ss << "channels:" << channels << "\n";
 
         // 音频码率安全兜底

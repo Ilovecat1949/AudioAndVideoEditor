@@ -35,7 +35,7 @@ public:
         return  m_codec_ctx->sample_rate;
     }
     int getChannels(){
-        return m_codec_ctx->channels;
+        return m_codec_ctx->ch_layout.nb_channels;
     }
     int64_t getBitRate(){
         return m_codec_ctx->bit_rate;
@@ -44,7 +44,10 @@ public:
         return m_codec_ctx->sample_fmt;
     }
     uint64_t getChannelLayout(){
-        return m_codec_ctx->channel_layout;
+        return m_codec_ctx->ch_layout.nb_channels;
+    }
+    AVChannelLayout getChLayout(){
+        return m_codec_ctx->ch_layout;
     }
     int getProfile(){
         return m_codec_ctx->profile ;
@@ -54,7 +57,7 @@ public:
     }
     int getSampleBufferSize(){
         //LOGI(TAG, "getSampleBufferSize   codec_id %u,profile %d,sample_rate %d,bit_rate %lld,nb_samples %d frame_size %d",m_codec_ctx->codec_id,m_codec_ctx->profile,m_codec_ctx->sample_rate,m_codec_ctx->bit_rate,m_frame->nb_samples,m_codec_ctx->frame_size)
-        return av_samples_get_buffer_size(NULL, m_codec_ctx->channels, m_codec_ctx->frame_size,
+        return av_samples_get_buffer_size(NULL, m_codec_ctx->ch_layout.nb_channels, m_codec_ctx->frame_size,
                                           m_codec_ctx->sample_fmt, 1);
     }
     OneFrame *getOneFrame() override;

@@ -21,40 +21,46 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void* reserved) {
     return JNI_VERSION_1_4;
 }
 JNIEXPORT jstring JNICALL
-Java_com_example_audioandvideoeditor_MainActivity_ffmpegInfo(JNIEnv *env, jobject thiz) {
+Java_com_lovecatstack_audioandvideoeditor_MainActivity_ffmpegInfo(JNIEnv *env, jobject thiz) {
     char info[40000] = {0};
-    AVCodec *c_temp = av_codec_next(NULL);
-    while (c_temp != NULL) {
-        if (c_temp->decode != NULL) {
-            sprintf(info, "%sdecode:", info);
+    const AVCodec *c_temp = NULL;
+    void *opaque = NULL;
+
+    while ((c_temp = av_codec_iterate(&opaque))) {
+        if (av_codec_is_decoder(c_temp)) {
+            strcat(info, "decode:");
+        } else if (av_codec_is_encoder(c_temp)) {
+            strcat(info, "encode:");
         } else {
-            sprintf(info, "%sencode:", info);
+            strcat(info, "unknown:");
         }
+
         switch (c_temp->type) {
             case AVMEDIA_TYPE_VIDEO:
-                sprintf(info, "%s(video):", info);
+                strcat(info, "(video):");
                 break;
             case AVMEDIA_TYPE_AUDIO:
-                sprintf(info, "%s(audio):", info);
+                strcat(info, "(audio):");
                 break;
             default:
-                sprintf(info, "%s(other):", info);
+                strcat(info, "(other):");
                 break;
         }
-        sprintf(info, "%s[%s]\n", info, c_temp->name);
-        c_temp = c_temp->next;
+
+        strcat(info, "[");
+        strcat(info, c_temp->name);
+        strcat(info, "]\n");
     }
-//    jstring jstr=m_env->NewStringUTF(info);
+
     return env->NewStringUTF(info);
-//    m_env->GetStr
 }
 JNIEXPORT jlong JNICALL
-Java_com_example_audioandvideoeditor_services_TaskService_initTasksFactory(JNIEnv *env, jobject thiz) {
+Java_com_lovecatstack_audioandvideoeditor_services_TaskService_initTasksFactory(JNIEnv *env, jobject thiz) {
     TasksFactory *m_taskFactory=new TasksFactory();
     return (jlong)m_taskFactory;
 }
 JNIEXPORT jint JNICALL
-Java_com_example_audioandvideoeditor_services_TaskService_createAndStartTask(JNIEnv *env,
+Java_com_lovecatstack_audioandvideoeditor_services_TaskService_createAndStartTask(JNIEnv *env,
                                                                              jobject thiz,
                                                                              jlong m_tasks_factory,
                                                                              jintArray int_arr,
@@ -121,7 +127,7 @@ Java_com_example_audioandvideoeditor_services_TaskService_createAndStartTask(JNI
 }
 
 JNIEXPORT jint JNICALL
-Java_com_example_audioandvideoeditor_services_TaskService_getTaskState(JNIEnv *env, jobject thiz,
+Java_com_lovecatstack_audioandvideoeditor_services_TaskService_getTaskState(JNIEnv *env, jobject thiz,
                                                                        jlong m_tasks_factory,
                                                                        jlong task_id) {
     TasksFactory *tasks_factory=(TasksFactory *)m_tasks_factory;
@@ -129,7 +135,7 @@ Java_com_example_audioandvideoeditor_services_TaskService_getTaskState(JNIEnv *e
 }
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_example_audioandvideoeditor_services_TaskService_releaseTask(JNIEnv *env, jobject thiz,
+Java_com_lovecatstack_audioandvideoeditor_services_TaskService_releaseTask(JNIEnv *env, jobject thiz,
                                                                       jlong m_tasks_factory,
                                                                       jlong task_id) {
     TasksFactory *tasks_factory=(TasksFactory *)m_tasks_factory;
@@ -137,7 +143,7 @@ Java_com_example_audioandvideoeditor_services_TaskService_releaseTask(JNIEnv *en
 }
 
 JNIEXPORT jfloat JNICALL
-Java_com_example_audioandvideoeditor_services_TaskService_getProgress(JNIEnv *env, jobject thiz,
+Java_com_lovecatstack_audioandvideoeditor_services_TaskService_getProgress(JNIEnv *env, jobject thiz,
                                                                       jlong m_tasks_factory,
                                                                       jlong task_id) {
     TasksFactory *tasks_factory=(TasksFactory *)m_tasks_factory;
@@ -145,7 +151,7 @@ Java_com_example_audioandvideoeditor_services_TaskService_getProgress(JNIEnv *en
     return tasks_factory->getProgress(task_id);
 }
 JNIEXPORT jstring JNICALL
-Java_com_example_audioandvideoeditor_services_TaskService_getAudioAndVideoStrInfo(JNIEnv *env,
+Java_com_lovecatstack_audioandvideoeditor_services_TaskService_getAudioAndVideoStrInfo(JNIEnv *env,
                                                                                   jobject thiz,
                                                                                   jstring path) {
 
@@ -168,14 +174,14 @@ Java_com_example_audioandvideoeditor_services_TaskService_getAudioAndVideoStrInf
     return info_jstr;
 }
 JNIEXPORT void JNICALL
-Java_com_example_audioandvideoeditor_services_TaskService_cancelTask(JNIEnv *env, jobject thiz,
+Java_com_lovecatstack_audioandvideoeditor_services_TaskService_cancelTask(JNIEnv *env, jobject thiz,
                                                                      jlong m_tasks_factory,
                                                                      jlong task_id) {
     TasksFactory *tasks_factory=(TasksFactory *)m_tasks_factory;
     tasks_factory->cancel(task_id);
 }
 JNIEXPORT jstring JNICALL
-Java_com_example_audioandvideoeditor_services_TaskService_getFFmpegStrInfo(JNIEnv *env,
+Java_com_lovecatstack_audioandvideoeditor_services_TaskService_getFFmpegStrInfo(JNIEnv *env,
                                                                            jobject thiz,
                                                                            jint info_type) {
     FFmpegInfo info;
@@ -190,13 +196,13 @@ Java_com_example_audioandvideoeditor_services_TaskService_getFFmpegStrInfo(JNIEn
 
 
 JNIEXPORT jlong JNICALL
-Java_com_example_audioandvideoeditor_services_FFmpegService_initTasksFactory(JNIEnv *env,jobject thiz) {
+Java_com_lovecatstack_audioandvideoeditor_services_FFmpegService_initTasksFactory(JNIEnv *env,jobject thiz) {
     TasksFactory *m_taskFactory=new TasksFactory();
     return (jlong)m_taskFactory;
 }
 
 JNIEXPORT jint JNICALL
-Java_com_example_audioandvideoeditor_services_FFmpegService_createAndStartTask(JNIEnv *env,
+Java_com_lovecatstack_audioandvideoeditor_services_FFmpegService_createAndStartTask(JNIEnv *env,
                                                                                jobject thiz,
                                                                                jlong m_tasks_factory,
                                                                                jintArray int_arr,
@@ -262,7 +268,7 @@ Java_com_example_audioandvideoeditor_services_FFmpegService_createAndStartTask(J
 }
 
 JNIEXPORT jint JNICALL
-Java_com_example_audioandvideoeditor_services_FFmpegService_getTaskState(JNIEnv *env, jobject thiz,
+Java_com_lovecatstack_audioandvideoeditor_services_FFmpegService_getTaskState(JNIEnv *env, jobject thiz,
                                                                          jlong m_tasks_factory,
                                                                          jlong task_id) {
     TasksFactory *tasks_factory=(TasksFactory *)m_tasks_factory;
@@ -270,7 +276,7 @@ Java_com_example_audioandvideoeditor_services_FFmpegService_getTaskState(JNIEnv 
 }
 
 JNIEXPORT void JNICALL
-Java_com_example_audioandvideoeditor_services_FFmpegService_releaseTask(JNIEnv *env, jobject thiz,
+Java_com_lovecatstack_audioandvideoeditor_services_FFmpegService_releaseTask(JNIEnv *env, jobject thiz,
                                                                         jlong m_tasks_factory,
                                                                         jlong task_id) {
     TasksFactory *tasks_factory=(TasksFactory *)m_tasks_factory;
@@ -278,7 +284,7 @@ Java_com_example_audioandvideoeditor_services_FFmpegService_releaseTask(JNIEnv *
 }
 
 JNIEXPORT void JNICALL
-Java_com_example_audioandvideoeditor_services_FFmpegService_cancelTask(JNIEnv *env, jobject thiz,
+Java_com_lovecatstack_audioandvideoeditor_services_FFmpegService_cancelTask(JNIEnv *env, jobject thiz,
                                                                        jlong m_tasks_factory,
                                                                        jlong task_id) {
     TasksFactory *tasks_factory=(TasksFactory *)m_tasks_factory;
@@ -286,7 +292,7 @@ Java_com_example_audioandvideoeditor_services_FFmpegService_cancelTask(JNIEnv *e
 }
 
 JNIEXPORT jfloat JNICALL
-Java_com_example_audioandvideoeditor_services_FFmpegService_getProgress(JNIEnv *env, jobject thiz,
+Java_com_lovecatstack_audioandvideoeditor_services_FFmpegService_getProgress(JNIEnv *env, jobject thiz,
                                                                         jlong m_tasks_factory,
                                                                         jlong task_id) {
     TasksFactory *tasks_factory=(TasksFactory *)m_tasks_factory;
@@ -296,7 +302,7 @@ Java_com_example_audioandvideoeditor_services_FFmpegService_getProgress(JNIEnv *
 
 extern "C"
 JNIEXPORT jint JNICALL
-Java_com_example_audioandvideoeditor_services_TaskService_nativeApplyFastEdit(JNIEnv *env,
+Java_com_lovecatstack_audioandvideoeditor_services_TaskService_nativeApplyFastEdit(JNIEnv *env,
                                                                               jobject thiz,
                                                                               jstring input_path,
                                                                               jstring output_path,
@@ -316,7 +322,7 @@ Java_com_example_audioandvideoeditor_services_TaskService_nativeApplyFastEdit(JN
 }
 extern "C"
 JNIEXPORT jlong JNICALL
-Java_com_example_audioandvideoeditor_transcoder_audio_bridge_FFmpegAudioFilterBridge_nativeInit(
+Java_com_lovecatstack_audioandvideoeditor_transcoder_audio_bridge_FFmpegAudioFilterBridge_nativeInit(
         JNIEnv *env, jobject thiz, jint type,jint in_sr, jint in_ch, jint in_fmt,
         jint out_sr, jint out_ch, jint out_fmt) {
     BaseAudioFilter* filter = nullptr;
@@ -337,7 +343,7 @@ Java_com_example_audioandvideoeditor_transcoder_audio_bridge_FFmpegAudioFilterBr
 }
 extern "C"
 JNIEXPORT jobject JNICALL
-Java_com_example_audioandvideoeditor_transcoder_audio_bridge_FFmpegAudioFilterBridge_nativeProcess(
+Java_com_lovecatstack_audioandvideoeditor_transcoder_audio_bridge_FFmpegAudioFilterBridge_nativeProcess(
         JNIEnv *env, jobject thiz, jlong handle, jobject in_buffer, jint in_size) {
     auto* filter = reinterpret_cast<BaseAudioFilter*>(handle);
     if (!filter) return nullptr;
@@ -357,7 +363,7 @@ Java_com_example_audioandvideoeditor_transcoder_audio_bridge_FFmpegAudioFilterBr
 }
 extern "C"
 JNIEXPORT jobject JNICALL
-Java_com_example_audioandvideoeditor_transcoder_audio_bridge_FFmpegAudioFilterBridge_nativeFlush(
+Java_com_lovecatstack_audioandvideoeditor_transcoder_audio_bridge_FFmpegAudioFilterBridge_nativeFlush(
         JNIEnv *env, jobject thiz, jlong handle) {
     auto* filter = reinterpret_cast<BaseAudioFilter*>(handle);
     if (!filter) return nullptr;
@@ -372,7 +378,7 @@ Java_com_example_audioandvideoeditor_transcoder_audio_bridge_FFmpegAudioFilterBr
 }
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_example_audioandvideoeditor_transcoder_audio_bridge_FFmpegAudioFilterBridge_nativeRelease(
+Java_com_lovecatstack_audioandvideoeditor_transcoder_audio_bridge_FFmpegAudioFilterBridge_nativeRelease(
         JNIEnv *env, jobject thiz, jlong handle) {
     auto* filter = reinterpret_cast<BaseAudioFilter*>(handle);
     if (filter) {
