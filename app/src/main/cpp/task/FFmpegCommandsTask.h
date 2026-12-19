@@ -14,7 +14,7 @@ extern "C" void set_ffmpeg_cancel_flag(int flag);
 extern "C" double get_ffmpeg_progress_time();
 //static jmp_buf buf;
 static std::fstream ffmpeg_log_file;
-static std::mutex mtx;
+//static std::mutex mtx;
 //static int m_ret=0;
 extern "C" {
 #include "libavutil/log.h"

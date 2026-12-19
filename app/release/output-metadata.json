@@ -16,8 +16,8 @@
         }
       ],
       "attributes": [],
-      "versionCode": 13,
-      "versionName": "1.0.13",
+      "versionCode": 14,
+      "versionName": "1.0.14",
       "outputFile": "app-x86_64-release.apk"
     },
     {
@@ -29,8 +29,8 @@
         }
       ],
       "attributes": [],
-      "versionCode": 13,
-      "versionName": "1.0.13",
+      "versionCode": 14,
+      "versionName": "1.0.14",
       "outputFile": "app-arm64-v8a-release.apk"
     }
   ],

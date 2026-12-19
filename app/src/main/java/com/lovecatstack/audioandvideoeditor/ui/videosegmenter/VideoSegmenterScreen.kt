@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,6 +19,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -171,14 +174,43 @@ fun VideoSegmenter(
                             )
                         }
                     }
-
+                    Spacer(modifier = Modifier.height(4.dp))
+                    // 🌟 新增：硬件加速开关选项
+                    // 2. 右侧紧凑型硬件加速 Checkbox
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.End,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(enabled = viewModel.hardwareAccelerationSupported) { viewModel.isHardwareAcceleration = !viewModel.isHardwareAcceleration }
+                            .padding(vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = stringResource(id = R.string.enable_hardware_acceleration),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (viewModel.hardwareAccelerationSupported) {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)  // 视觉变灰
+                            }
+                        )
+                        Checkbox(
+                            checked = viewModel.isHardwareAcceleration,
+                            onCheckedChange =if(viewModel.hardwareAccelerationSupported) {{ viewModel.isHardwareAcceleration = it }} else { null},
+                            enabled = viewModel.hardwareAccelerationSupported,
+                            colors = CheckboxDefaults.colors(
+                                checkedColor = MaterialTheme.colorScheme.primary
+                            )
+                        )
+                    }
                     // 🌟 1. 开始时间控制面板
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         tonalElevation = 1.dp,
                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
-                    ) {
+                    )
+                    {
                         Column(
                             modifier = Modifier.padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -506,7 +538,13 @@ private fun startTask(
     } else if(
         FormatsUtils.FullySupportsFormatsConfigs.containsKey(file.extension.uppercase())
         && FormatsUtils.FullySupportsFormatsConfigs[file.extension.uppercase()]!!.videoCodecs.contains("H.264(AVC)")){
-        "ffmpeg -ss ${TextsUtils.millisecondsToString(start_time)} -t ${TextsUtils.millisecondsToString(new_duration)} -i input_file -vcodec libx264 -preset ultrafast -q:v 5  output_file"
+        val vcodes_str=if(viewModel.isHardwareAcceleration && viewModel.hardwareAccelerationSupported){
+            "h264_mediacodec"
+        }
+        else{
+            "libx264 -preset ${ConfigsUtils.libx264_preset} -crf ${ConfigsUtils.libx264_crf}"
+        }
+        "ffmpeg -ss ${TextsUtils.millisecondsToString(start_time)} -t ${TextsUtils.millisecondsToString(new_duration)} -i input_file -vcodec ${vcodes_str}  output_file"
     } else {
         "ffmpeg -ss ${TextsUtils.millisecondsToString(start_time)} -t ${TextsUtils.millisecondsToString(new_duration)} -i input_file  output_file"
     }

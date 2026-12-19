@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
+import com.lovecatstack.audioandvideoeditor.utils.ConfigsUtils
 
 class VideoSegmenterViewModel : ViewModel() {
     var currentVideoUri by mutableStateOf<Uri?>(null)
@@ -135,4 +136,8 @@ class VideoSegmenterViewModel : ViewModel() {
     }
     var outputFileName by mutableStateOf("")
     var showFileNameDialog by mutableStateOf(false)
+
+    var isHardwareAcceleration by mutableStateOf(false)
+
+    var hardwareAccelerationSupported= ConfigsUtils.h264Decoder.usable && ConfigsUtils.h264Encoder.usable
 }

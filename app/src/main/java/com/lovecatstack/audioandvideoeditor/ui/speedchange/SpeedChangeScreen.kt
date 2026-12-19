@@ -17,6 +17,8 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -147,6 +149,35 @@ private fun SpeedChangeScreen2(
                    Text("...")
                }
             }
+            Spacer(modifier = Modifier.height(16.dp))
+            // 🌟 新增：硬件加速开关选项
+            // 2. 右侧紧凑型硬件加速 Checkbox
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.End,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(enabled = viewModel.hardwareAccelerationSupported) { viewModel.isHardwareAcceleration = !viewModel.isHardwareAcceleration }
+                    .padding(vertical = 4.dp)
+            ) {
+                Text(
+                    text = stringResource(id = R.string.enable_hardware_acceleration),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (viewModel.hardwareAccelerationSupported) {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)  // 视觉变灰
+                    }
+                )
+                Checkbox(
+                    checked = viewModel.isHardwareAcceleration,
+                    onCheckedChange =if(viewModel.hardwareAccelerationSupported) {{ viewModel.isHardwareAcceleration = it }} else { null},
+                    enabled = viewModel.hardwareAccelerationSupported,
+                    colors = CheckboxDefaults.colors(
+                        checkedColor = MaterialTheme.colorScheme.primary
+                    )
+                )
+            }
             Spacer(modifier = Modifier.height(40.dp))
             var sliderPosition by remember { mutableFloatStateOf(1.5f) }
             viewModel.speed_rate=sliderPosition
@@ -250,11 +281,17 @@ private fun startSpeedChange(
     val target_path="${ConfigsUtils.target_dir}/${viewModel.target_name}.${viewModel.targetFormatText.value.lowercase()}"
     //val cmd_str="ffmpeg -i ${file.path}  -vf \"setpts=PTS/${viewModel.speed_rate}\" -af atempo=${viewModel.speed_rate} ${target_path}"
     var cmd_str=""
+    val vcodes_str=if(viewModel.isHardwareAcceleration && viewModel.hardwareAccelerationSupported){
+        "h264_mediacodec"
+    }
+    else{
+        "libx264 -preset ${ConfigsUtils.libx264_preset} -crf ${ConfigsUtils.libx264_crf}"
+    }
     if(viewModel.info.video_bit_rate!=-1L && viewModel.info.audio_bit_rate!=-1L){
-        cmd_str="ffmpeg -i input_file -vcodec libx264 -preset ultrafast -q:v 5 -filter_complex [0:v]setpts=PTS/${viewModel.speed_rate}[v];[0:a]${viewModel.buildAudioAtempoFilter(viewModel.speed_rate)}[a] -map [v] -map [a] output_file"
+        cmd_str="ffmpeg -i input_file -vcodec ${vcodes_str} -filter_complex [0:v]setpts=PTS/${viewModel.speed_rate}[v];[0:a]${viewModel.buildAudioAtempoFilter(viewModel.speed_rate)}[a] -map [v] -map [a] output_file"
     }
     else if(viewModel.info.video_bit_rate!=-1L){
-        cmd_str="ffmpeg -i input_file -vcodec libx264 -preset ultrafast -q:v 5 -filter_complex [0:v]setpts=PTS/${viewModel.speed_rate}[v] -map [v] output_file"
+        cmd_str="ffmpeg -i input_file -vcodec ${vcodes_str} -filter_complex [0:v]setpts=PTS/${viewModel.speed_rate}[v] -map [v] output_file"
     }
     else if(viewModel.info.audio_bit_rate!=-1L){
         cmd_str="ffmpeg -i input_file -filter_complex [0:a]${viewModel.buildAudioAtempoFilter(viewModel.speed_rate)}[a] -map [a] output_file"

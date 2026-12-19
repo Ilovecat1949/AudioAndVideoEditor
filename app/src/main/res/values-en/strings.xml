@@ -24,7 +24,7 @@
     <string name="set_cache_size">Set cache size</string>
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
-    <string name="encoder_and_decoder_information">Encoder and decoder information</string>e
+    <string name="encoder_and_decoder_information">FFmpeg codec registry</string>
     <string name="select_file">Select file</string>
     <string name="video">Video</string>
     <string name="audio">Audio</string>
@@ -521,4 +521,31 @@ Email: running_in_storm@qq.com\n
     <string name="media_concat_res_1080p">HD 1080P (1920x1080)</string>
     <string name="media_concat_res_720p">SD 720P (1280x720)</string>
     <string name="media_concat_res_vertical">Vertical Short (1080x1920)</string>
+
+
+    <!-- libx264 encode settings dialog -->
+    <string name="encode_settings">Encode Settings</string>
+    <string name="libx264_encode_desc">This configuration applies only to video compression, trimming and other functions (default uses X264, non-hardware acceleration)</string>
+    <string name="preset_label">preset (Encoding Efficiency)</string>
+    <string name="preset_tip">Faster preset reduces encoding time but produces larger file. Slower preset gives better compression with much longer runtime on mobile.</string>
+
+    <string name="preset_ultrafast">ultrafast (Ultra Fast)</string>
+    <string name="preset_superfast">superfast (Super Fast)</string>
+    <string name="preset_veryfast">veryfast (Very Fast)</string>
+    <string name="preset_faster">faster (Faster)</string>
+    <string name="preset_fast">fast (Fast)</string>
+    <string name="preset_medium">medium (Balanced, Default)</string>
+    <string name="preset_slow">slow (Slow)</string>
+    <string name="preset_slower">slower (Slower)</string>
+    <string name="preset_veryslow">veryslow (Very Slow, heavy load on mobile)</string>
+    <string name="preset_placebo">placebo (Extreme compression, not recommended for mobile)</string>
+
+    <string name="crf_label">CRF (Quality control: lower value = better quality, larger file)</string>
+    <string name="crf_recommend_tip">Recommended: 18‑28; default: 23</string>
+    <string name="crf_warn_high_quality">⚠️ High quality, will generate very large video file</string>
+    <string name="crf_warn_low_quality">⚠️ Noticeable quality degradation</string>
+
+    <string name="btn_reset_default">Reset Default</string>
+    <string name="libx264_setting_title">libx264 Encode Settings (X264 software encoder only)</string>
+
 </resources>

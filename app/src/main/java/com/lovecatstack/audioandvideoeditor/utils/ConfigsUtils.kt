@@ -3,6 +3,10 @@ package com.lovecatstack.audioandvideoeditor.utils
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.media.MediaCodecInfo
+import android.media.MediaCodecList
+import android.media.MediaFormat
+import android.os.Build
 import android.os.Environment
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -83,6 +87,10 @@ object ConfigsUtils {
         private set
     var files_sort_flag=0
     private set
+    var libx264_preset="ultrafast"
+    private set
+    var libx264_crf=23
+        private set
 //    var notificationsRemind=true
 //        private set
 //    var externalStoragePermissionRemind=true
@@ -125,6 +133,8 @@ object ConfigsUtils {
         show_crash_message_flag=prefs.getBoolean("show_crash_message_flag",false)
         show_on_screen_ad_again_flag=prefs.getBoolean("show_on_screen_ad_again_flag",true)
         files_sort_flag=prefs.getInt("files_sort_flag",1)
+        libx264_preset = prefs.getString("libx264_preset","ultrafast")!!
+        libx264_crf=prefs.getInt("libx264_crf",23)
 //        notificationsRemind=prefs.getBoolean("notificationsRemind",true)
 //        externalStoragePermissionRemind=prefs.getBoolean("externalStoragePermissionRemind",true)
         var type= prefs.getInt("recordAudioType",-1)
@@ -195,15 +205,15 @@ object ConfigsUtils {
         show_on_screen_ad_again_flag=flag
     }
     fun setFilesSortFlag(context: Context,flag:Int){
-        val editor = context.getSharedPreferences("data", Context.MODE_PRIVATE).edit()
-        editor.putInt("files_sort_flag",flag)
-        editor.apply()
+        context.getSharedPreferences("data", Context.MODE_PRIVATE).edit {
+            putInt("files_sort_flag", flag)
+        }
         files_sort_flag=flag
     }
     fun setRecordAudioType(context: Context,type:Int){
-        val editor = context.getSharedPreferences("data", Context.MODE_PRIVATE).edit()
-        editor.putInt("recordAudioType",type)
-        editor.apply()
+        context.getSharedPreferences("data", Context.MODE_PRIVATE).edit {
+            putInt("recordAudioType", type)
+        }
         recordAudioType=type
     }
 
@@ -220,6 +230,18 @@ object ConfigsUtils {
             putInt("audio_bitrate", config.audioBitrate)
             apply()
         }
+    }
+    fun setLibx264Preset(context: Context,preset: String){
+        context.getSharedPreferences("data", Context.MODE_PRIVATE).edit {
+            putString("libx264_preset", preset)
+        }
+        libx264_preset=preset
+    }
+    fun setLibx264Crf(context: Context,crf: Int){
+        context.getSharedPreferences("data", Context.MODE_PRIVATE).edit {
+            putInt("libx264_crf", crf)
+        }
+        libx264_crf=crf
     }
 
     fun loadRecordConfig(context: Context): RecordingConfig {
@@ -358,5 +380,95 @@ suspend fun getLatestGitHubRelease(owner: String, repo: String): GitHubRelease? 
             e.printStackTrace()
             emptyList()
         }
+    }
+
+
+    data class ProbeResult(
+        val available: Boolean,          // 系统里有这个 codec
+        val hardwareAccelerated: Boolean,// 且是真硬件
+        val codecName: String? = null,
+    ) {
+        /** 真正可用于硬编/硬解的判据 */
+        val usable: Boolean get() = available && hardwareAccelerated
+    }
+
+    // ---------------- 编码器 ----------------
+    fun probeEncoder(
+        mime: String,
+        width: Int,
+        height: Int,
+        frameRate: Int = 30,
+        bitRate: Int = 2_000_000,
+    ): ProbeResult {
+        val format = MediaFormat.createVideoFormat(mime, width, height).apply {
+            // 带上这两个，避免部分设备因 format 信息不足而返回 null
+            setInteger(MediaFormat.KEY_FRAME_RATE, frameRate)
+            setInteger(MediaFormat.KEY_BIT_RATE, bitRate)
+        }
+        return probeInternal(format, wantEncoder = true)
+    }
+
+    // ---------------- 解码器 ----------------
+    fun probeDecoder(
+        mime: String,
+        width: Int,
+        height: Int,
+        frameRate: Int = 30,
+    ): ProbeResult {
+        val format = MediaFormat.createVideoFormat(mime, width, height).apply {
+            setInteger(MediaFormat.KEY_FRAME_RATE, frameRate)
+        }
+        return probeInternal(format, wantEncoder = false)
+    }
+
+    private fun probeInternal(format: MediaFormat, wantEncoder: Boolean): ProbeResult {
+        return runCatching {
+            val list = MediaCodecList(MediaCodecList.REGULAR_CODECS)
+            val name = if (wantEncoder) list.findEncoderForFormat(format)
+            else list.findDecoderForFormat(format)
+            if (name == null) return ProbeResult(false, false)
+
+            val info = list.codecInfos.firstOrNull { it.name == name }
+                ?: return ProbeResult(true, false, name)
+
+            ProbeResult(
+                available = true,
+                hardwareAccelerated = isHardwareAccelerated(info),
+                codecName = name,
+            )
+        }.getOrDefault(ProbeResult(false, false))
+    }
+
+    private fun isHardwareAccelerated(info: MediaCodecInfo): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            info.isHardwareAccelerated
+        } else {
+            val n = info.name.lowercase()
+            !(n.startsWith("omx.google.") ||
+                    n.startsWith("c2.android.") ||
+                    n.contains(".sw.") ||
+                    n.contains("software") ||
+                    n.contains("goldfish"))   // 模拟器兜底
+        }
+    }
+
+    private const val MIME_AVC = MediaFormat.MIMETYPE_VIDEO_AVC
+    private const val MIME_HEVC = MediaFormat.MIMETYPE_VIDEO_HEVC
+
+    /** 硬编 H.264：结果缓存，进程内只探一次 */
+    val h264Encoder: ProbeResult by lazy {
+        probeEncoder(MIME_AVC, 1280, 720, 30, 2_000_000)
+    }
+
+    val hevcEncoder: ProbeResult by lazy {
+        probeEncoder(MIME_HEVC, 1280, 720, 30, 2_000_000)
+    }
+
+    val h264Decoder: ProbeResult by lazy {
+        probeDecoder(MIME_AVC, 1280, 720)
+    }
+
+    val hevcDecoder: ProbeResult by lazy {
+        probeDecoder(MIME_HEVC, 1280, 720)
     }
 }

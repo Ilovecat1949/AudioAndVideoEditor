@@ -2,9 +2,9 @@ package com.lovecatstack.audioandvideoeditor.ui.videoregion
 
 import android.content.Context
 import android.net.Uri
-import android.util.Log
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -75,7 +77,6 @@ import com.lovecatstack.audioandvideoeditor.entity.TaskInfo
 import com.lovecatstack.audioandvideoeditor.lifecycle.rememberLifecycle
 import com.lovecatstack.audioandvideoeditor.navigation.Destination
 import com.lovecatstack.audioandvideoeditor.utils.ConfigsUtils
-import com.lovecatstack.audioandvideoeditor.utils.FormatsUtils
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.launch
 import java.io.File
@@ -179,7 +180,8 @@ fun VideoRegionEditScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
-            ) {
+            )
+            {
                 // 1. 黄金上部：预览播放器与框选 Canvas
                 Box(
                     modifier = Modifier
@@ -301,12 +303,40 @@ fun VideoRegionEditScreen(
                         )
                     }
                 }
-
+                Spacer(modifier = Modifier.height(4.dp))
+                // 🌟 新增：硬件加速开关选项
+                // 2. 右侧紧凑型硬件加速 Checkbox
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.End,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(enabled = viewModel.hardwareAccelerationSupported) { viewModel.isHardwareAcceleration = !viewModel.isHardwareAcceleration }
+                        .padding(vertical = 4.dp)
+                ) {
+                    Text(
+                        text = stringResource(id = R.string.enable_hardware_acceleration),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (viewModel.hardwareAccelerationSupported) {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)  // 视觉变灰
+                        }
+                    )
+                    Checkbox(
+                        checked = viewModel.isHardwareAcceleration,
+                        onCheckedChange =if(viewModel.hardwareAccelerationSupported) {{ viewModel.isHardwareAcceleration = it }} else { null},
+                        enabled = viewModel.hardwareAccelerationSupported,
+                        colors = CheckboxDefaults.colors(
+                            checkedColor = MaterialTheme.colorScheme.primary
+                        )
+                    )
+                }
                 // 2. 核心操作下沉区：导出按钮紧贴预览下方，大拇指极易触达
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 8.dp)
+                        .padding(horizontal = 16.dp)
                 ) {
                     Button(
                         modifier = Modifier.fillMaxWidth(),
@@ -320,13 +350,13 @@ fun VideoRegionEditScreen(
                 FlowRow(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
                     // 水平居中排布，且间距为 8.dp
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                     // 垂直换行后的间距
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    VideoRegionEditViewModel.EditMode.values().forEach { mode ->
+                    VideoRegionEditViewModel.EditMode.entries.forEach { mode ->
                         FilterChip(
                             selected = viewModel.currentMode == mode,
                             onClick = { viewModel.switchMode(mode) },
@@ -349,11 +379,12 @@ fun VideoRegionEditScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f)
-                ) {
+                )
+                {
                     LazyColumn(
-                        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 8.dp)
+                        contentPadding= PaddingValues(horizontal = 24.dp, vertical = 8.dp)
                     ) {
-                        item {
+                        item{
                             // 🌟 动态面板：根据当前模式展示专属控制项
                             when (viewModel.currentMode) {
                                 VideoRegionEditViewModel.EditMode.WATERMARK_ADD -> {
@@ -367,7 +398,10 @@ fun VideoRegionEditScreen(
                                                 onNavigateToFilePicker(Destination.FileSelection2.route)
                                                 onSaveReturnRoute(Destination.VideoRegion.route)
                                             },
-                                            contentPadding = PaddingValues(horizontal = 24.dp, vertical = 8.dp)
+                                            contentPadding = PaddingValues(
+                                                horizontal = 24.dp,
+                                                vertical = 8.dp
+                                            )
                                         ) {
                                             Text(stringResource(R.string.img_watermark_select))
                                         }
@@ -382,18 +416,27 @@ fun VideoRegionEditScreen(
                                     ) {
                                         FilterChip(
                                             selected = viewModel.mywatermarkScaleMode == VideoRegionEditViewModel.WatermarkScaleMode.FIT,
-                                            onClick = { viewModel.setWatermarkScaleMode(VideoRegionEditViewModel.WatermarkScaleMode.FIT) },
+                                            onClick = {
+                                                viewModel.setWatermarkScaleMode(
+                                                    VideoRegionEditViewModel.WatermarkScaleMode.FIT
+                                                )
+                                            },
                                             label = { Text(stringResource(R.string.scale_mode_fit)) }
                                         )
                                         Spacer(modifier = Modifier.width(12.dp))
                                         FilterChip(
                                             selected = viewModel.mywatermarkScaleMode == VideoRegionEditViewModel.WatermarkScaleMode.STRETCH,
-                                            onClick = { viewModel.setWatermarkScaleMode(VideoRegionEditViewModel.WatermarkScaleMode.STRETCH) },
+                                            onClick = {
+                                                viewModel.setWatermarkScaleMode(
+                                                    VideoRegionEditViewModel.WatermarkScaleMode.STRETCH
+                                                )
+                                            },
                                             label = { Text(stringResource(R.string.scale_mode_stretch)) }
                                         )
                                     }
                                     Spacer(modifier = Modifier.height(16.dp))
                                 }
+
                                 VideoRegionEditViewModel.EditMode.MOSAIC_ADD -> {
                                     // 马赛克颗粒度滑块
                                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -414,7 +457,9 @@ fun VideoRegionEditScreen(
                                             SliderDefaults.Track(
                                                 colors = SliderDefaults.colors().copy(
                                                     activeTrackColor = MaterialTheme.colorScheme.primary,
-                                                    inactiveTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.24f)
+                                                    inactiveTrackColor = MaterialTheme.colorScheme.primary.copy(
+                                                        alpha = 0.24f
+                                                    )
                                                 ),
                                                 sliderState = sliderState,
                                                 thumbTrackGapSize = 0.dp
@@ -434,11 +479,11 @@ fun VideoRegionEditScreen(
                                     )
                                     Spacer(modifier = Modifier.height(16.dp))
                                 }
+
                                 else -> {
                                     // 其他模式暂不需要额外按钮，预留给未来扩展（如马赛克颗粒度调节等）
                                 }
                             }
-
                             // 通用几何区域调整滑块组 (Crop, Remove, Mosaic, Watermark 均需定位)
                             RegionTransformSliders(viewModel = viewModel)
                         }
@@ -695,12 +740,13 @@ private fun startExportVideo(
     if (viewModel.currentMode == VideoRegionEditViewModel.EditMode.WATERMARK_ADD) {
         cmdStr += "-i watermark_file "
     }
-    val targetPath = "${ConfigsUtils.target_dir}/${viewModel.targetName}.${file.extension}"
+    val targetPath = "${ConfigsUtils.target_dir}/${viewModel.targetName}.mp4"
 
-    if (FormatsUtils.FullySupportsFormatsConfigs.containsKey(file.extension.uppercase())
-        && FormatsUtils.FullySupportsFormatsConfigs[file.extension.uppercase()]!!.videoCodecs.contains("H.264(AVC)")
-    ) {
-        cmdStr += " -vcodec libx264 -preset ultrafast -q:v 5"
+    if(viewModel.isHardwareAcceleration && viewModel.hardwareAccelerationSupported){
+        cmdStr += " -vcodec h264_mediacodec"
+    }
+    else{
+        cmdStr += " -vcodec libx264 -preset ${ConfigsUtils.libx264_preset} -crf ${ConfigsUtils.libx264_crf}"
     }
 
     val w = (viewModel.info.width * viewModel.regionWidth).toInt()
@@ -732,7 +778,7 @@ private fun startExportVideo(
     }
 
     cmdStr += " output_file"
-    Log.d(TAG, "ffmpeg cmd: $cmdStr")
+//    Log.d(TAG, "ffmpeg cmd: $cmdStr")
 
     val commandArgList = cmdStr.trim().split("[\\s\\n]+".toRegex())
         .map {

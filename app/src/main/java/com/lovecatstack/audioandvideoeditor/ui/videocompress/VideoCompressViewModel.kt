@@ -10,6 +10,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import com.lovecatstack.audioandvideoeditor.application.AppApplication
 import com.lovecatstack.audioandvideoeditor.entity.MediaInfo
+import com.lovecatstack.audioandvideoeditor.utils.ConfigsUtils
 import com.lovecatstack.audioandvideoeditor.utils.TextsUtils
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
@@ -18,7 +19,10 @@ class VideoCompressViewModel: ViewModel() {
     val info= MediaInfo()
     var videoSize=0L
     // 🌟 新增：硬件加速开关状态（默认开启）
-    var isHardwareAcceleration by mutableStateOf(true)
+    var isHardwareAcceleration by mutableStateOf(false)
+
+    var hardwareAccelerationSupported= ConfigsUtils.h264Decoder.usable && ConfigsUtils.h264Encoder.usable
+        private set
     var currentVideoUri by mutableStateOf<Uri?>(null)
         private set
     private var exoPlayer: ExoPlayer? = null

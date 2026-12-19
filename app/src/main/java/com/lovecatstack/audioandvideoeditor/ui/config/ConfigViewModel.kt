@@ -1,4 +1,4 @@
-package com.lovecatstack.audioandvideoeditor.viewmodel
+package com.lovecatstack.audioandvideoeditor.ui.config
 
 import android.content.Context
 import androidx.compose.runtime.State
@@ -6,23 +6,24 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lovecatstack.audioandvideoeditor.R
+import com.lovecatstack.audioandvideoeditor.application.AppApplication
 import com.lovecatstack.audioandvideoeditor.utils.ConfigsUtils
 import kotlinx.coroutines.launch
 import java.io.File
 
 class ConfigViewModel: ViewModel()  {
     val sizeForVideoEncodingTaskText= mutableStateOf("")
-    val editSizeForVideoEncodingTaskFlag=mutableStateOf(false)
-    val checkSizeForVideoEncodingTaskFlag=mutableStateOf(0)
+    val editSizeForVideoEncodingTaskFlag= mutableStateOf(false)
+    val checkSizeForVideoEncodingTaskFlag= mutableStateOf(0)
     val sizeForAudioEncodingTaskText= mutableStateOf("")
-    val editSizeForAudioEncodingTaskFlag=mutableStateOf(false)
-    val checkSizeForAudioEncodingTaskFlag=mutableStateOf(0)
+    val editSizeForAudioEncodingTaskFlag= mutableStateOf(false)
+    val checkSizeForAudioEncodingTaskFlag= mutableStateOf(0)
     val sizeForMaxTasksNumText= mutableStateOf("")
-    val editSizeForMaxTasksNumFlag=mutableStateOf(false)
-    val checkSizeForMaxTasksNumFlag=mutableStateOf(0)
+    val editSizeForMaxTasksNumFlag= mutableStateOf(false)
+    val checkSizeForMaxTasksNumFlag= mutableStateOf(0)
     val LanguageText= mutableStateOf("")
-    val editLanguageFlag=mutableStateOf(false)
-    val checkLanguageFlag=mutableStateOf(0)
+    val editLanguageFlag= mutableStateOf(false)
+    val checkLanguageFlag= mutableStateOf(0)
 
     val showPathDialog= mutableStateOf(false)
     private val _downloadPath = mutableStateOf("")
@@ -75,8 +76,8 @@ class ConfigViewModel: ViewModel()  {
                 checkSizeForAudioEncodingTaskFlag.value=6
             }
         }
-        sizeForMaxTasksNumText.value=ConfigsUtils.MAX_TASKS_NUM.toString()
-        checkSizeForMaxTasksNumFlag.value=ConfigsUtils.MAX_TASKS_NUM-2
+        sizeForMaxTasksNumText.value= ConfigsUtils.MAX_TASKS_NUM.toString()
+        checkSizeForMaxTasksNumFlag.value= ConfigsUtils.MAX_TASKS_NUM-2
         when(ConfigsUtils.language){
             ConfigsUtils.English->{
                 LanguageText.value=context.resources.getString(R.string.english)
@@ -87,7 +88,7 @@ class ConfigViewModel: ViewModel()  {
                 checkLanguageFlag.value=0
             }
         }
-        _downloadPath.value=ConfigsUtils.target_dir
+        _downloadPath.value= ConfigsUtils.target_dir
     }
 
     private val _errorMessage = mutableStateOf<String?>(null)
@@ -113,25 +114,25 @@ class ConfigViewModel: ViewModel()  {
     fun setSizeForVideoEncodingTask(context: Context){
         var size=0L
         when(checkSizeForVideoEncodingTaskFlag.value){
-            0->{size=ConfigsUtils.AV_10MB
+            0->{size= ConfigsUtils.AV_10MB
                 sizeForVideoEncodingTaskText.value="10MB"
             }
-            1->{size=ConfigsUtils.AV_50MB
+            1->{size= ConfigsUtils.AV_50MB
                 sizeForVideoEncodingTaskText.value="50MB"
             }
-            2->{size=ConfigsUtils.AV_100MB
+            2->{size= ConfigsUtils.AV_100MB
                 sizeForVideoEncodingTaskText.value="100MB"
             }
-            3->{size=ConfigsUtils.AV_500MB
+            3->{size= ConfigsUtils.AV_500MB
                 sizeForVideoEncodingTaskText.value="500MB"
             }
-            4->{size=ConfigsUtils.AV_1GB
+            4->{size= ConfigsUtils.AV_1GB
                 sizeForVideoEncodingTaskText.value="1GB"
             }
-            5->{size=ConfigsUtils.AV_2GB
+            5->{size= ConfigsUtils.AV_2GB
                 sizeForVideoEncodingTaskText.value="2GB"
             }
-            6->{size=ConfigsUtils.AV_3GB
+            6->{size= ConfigsUtils.AV_3GB
                 sizeForVideoEncodingTaskText.value="3GB"
             }
         }
@@ -140,25 +141,25 @@ class ConfigViewModel: ViewModel()  {
     fun setSizeForAudioEncodingTask(context: Context){
         var size=0L
         when(checkSizeForAudioEncodingTaskFlag.value){
-            0->{size=ConfigsUtils.AV_10MB
+            0->{size= ConfigsUtils.AV_10MB
                 sizeForAudioEncodingTaskText.value="10MB"
             }
-            1->{size=ConfigsUtils.AV_50MB
+            1->{size= ConfigsUtils.AV_50MB
                 sizeForAudioEncodingTaskText.value="50MB"
             }
-            2->{size=ConfigsUtils.AV_100MB
+            2->{size= ConfigsUtils.AV_100MB
                 sizeForAudioEncodingTaskText.value="100MB"
             }
-            3->{size=ConfigsUtils.AV_500MB
+            3->{size= ConfigsUtils.AV_500MB
                 sizeForAudioEncodingTaskText.value="500MB"
             }
-            4->{size=ConfigsUtils.AV_1GB
+            4->{size= ConfigsUtils.AV_1GB
                 sizeForAudioEncodingTaskText.value="1GB"
             }
-            5->{size=ConfigsUtils.AV_2GB
+            5->{size= ConfigsUtils.AV_2GB
                 sizeForAudioEncodingTaskText.value="2GB"
             }
-            6->{size=ConfigsUtils.AV_3GB
+            6->{size= ConfigsUtils.AV_3GB
                 sizeForAudioEncodingTaskText.value="3GB"
             }
         }
@@ -183,4 +184,33 @@ class ConfigViewModel: ViewModel()  {
     }
     var showClearFFmpegLogFilesDialogFlag = mutableStateOf(false)
     var showUpdateDialogFlag = mutableStateOf(false)
+
+    // libx264编码设置弹窗开关
+    val showLibx264SettingDialog = mutableStateOf(false)
+
+    val allX264PresetList = listOf(
+        Pair("ultrafast", R.string.preset_ultrafast),
+        Pair("superfast", R.string.preset_superfast),
+        Pair("veryfast", R.string.preset_veryfast),
+        Pair("faster", R.string.preset_faster),
+        Pair("fast", R.string.preset_fast),
+        Pair("medium", R.string.preset_medium),
+        Pair("slow", R.string.preset_slow),
+        Pair("slower", R.string.preset_slower),
+        Pair("veryslow", R.string.preset_veryslow),
+        Pair("placebo", R.string.preset_placebo),
+    )
+
+    // 默认值
+    val MIN_CRF = 0
+    val MAX_CRF = 51
+
+    val DEFAULT_X264_PRESET = "ultrafast"
+    val DEFAULT_X264_CRF = 23
+
+    // 持久化存储的配置
+    val selectedX264Preset = mutableStateOf(ConfigsUtils.libx264_preset)
+    val selectedX264Crf = mutableStateOf(ConfigsUtils.libx264_crf)
+
+
 }

@@ -9,6 +9,7 @@ import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,10 +21,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -109,8 +115,12 @@ fun VideoAspectRatioScreen(
             })
         }
     }
-
-    Column(modifier = Modifier.fillMaxSize()) {
+    val scrollState = rememberScrollState()
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(scrollState)      // 关键：开启垂直滚动
+    ) {
         // Preview Area
         Box(
             modifier = Modifier
@@ -121,8 +131,8 @@ fun VideoAspectRatioScreen(
             contentAlignment = Alignment.Center
         ) {
             if (isLoading||!viewModel.dimensionsReady.value ) {
-               // CircularProgressIndicator()
-               Text("...")
+                CircularProgressIndicator()
+//               Text("...")
             } else if (loadError != null) {
                 Text(text = loadError!!, color = Color.Red)
             } else {
@@ -150,6 +160,35 @@ fun VideoAspectRatioScreen(
                 .fillMaxWidth()
                 .padding(16.dp)
         ) {
+            Spacer(modifier = Modifier.height(16.dp))
+            // 🌟 新增：硬件加速开关选项
+            // 2. 右侧紧凑型硬件加速 Checkbox
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.End,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(enabled = viewModel.hardwareAccelerationSupported) { viewModel.isHardwareAcceleration = !viewModel.isHardwareAcceleration }
+                    .padding(vertical = 4.dp)
+            ) {
+                Text(
+                    text = stringResource(id = R.string.enable_hardware_acceleration),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (viewModel.hardwareAccelerationSupported) {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)  // 视觉变灰
+                    }
+                )
+                Checkbox(
+                    checked = viewModel.isHardwareAcceleration,
+                    onCheckedChange =if(viewModel.hardwareAccelerationSupported) {{ viewModel.isHardwareAcceleration = it }} else { null},
+                    enabled = viewModel.hardwareAccelerationSupported,
+                    colors = CheckboxDefaults.colors(
+                        checkedColor = MaterialTheme.colorScheme.primary
+                    )
+                )
+            }
             // Aspect Ratio Selection
             Text(text= stringResource(id = R.string.select_aspect_ratio), fontSize = 18.sp)
             LazyRow(
@@ -290,12 +329,14 @@ private fun startExportVideo(
     viewModel: VideoAspectRatioViewModel
 ){
     var cmd_str="ffmpeg -i input_file "
-    if(
-        FormatsUtils.FullySupportsFormatsConfigs.containsKey(file.extension.uppercase())
-        && FormatsUtils.FullySupportsFormatsConfigs[file.extension.uppercase()]!!.videoCodecs.contains("H.264(AVC)")){
-        cmd_str+=" -vcodec libx264 -preset ultrafast -q:v 5"
+    if(viewModel.isHardwareAcceleration && viewModel.hardwareAccelerationSupported){
+        cmd_str+=" -vcodec h264_mediacodec"
     }
-    val target_path="${ConfigsUtils.target_dir}/${viewModel.target_name}.${file.extension}"
+    else
+    {
+        cmd_str+=" -vcodec libx264 -preset ${ConfigsUtils.libx264_preset} -crf ${ConfigsUtils.libx264_crf}"
+    }
+    val target_path="${ConfigsUtils.target_dir}/${viewModel.target_name}.mp4"
     val new_resolution=viewModel.getNewResolution(viewModel.info.width,viewModel.info.height,viewModel.selectedAspectRatio.value.first,viewModel.selectedAspectRatio.value.second)
     cmd_str+=" -vf pad=${new_resolution.first}:${new_resolution.second}:x=(${new_resolution.first}-iw)/2:y=(${new_resolution.second}-ih)/2:color=${viewModel.colorToString(viewModel.selectedBackgroundColor.value)}"
     cmd_str+=" output_file"

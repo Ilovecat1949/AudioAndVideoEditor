@@ -1,4 +1,4 @@
-package com.lovecatstack.audioandvideoeditor.components
+package com.lovecatstack.audioandvideoeditor.ui.config
 
 
 import android.app.Activity
@@ -6,6 +6,7 @@ import android.content.Context
 import android.view.Gravity
 import android.widget.Toast
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,9 +25,15 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Divider
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -43,17 +50,15 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.lovecatstack.audioandvideoeditor.MainActivity
-
 import com.lovecatstack.audioandvideoeditor.R
 import com.lovecatstack.audioandvideoeditor.lifecycle.rememberLifecycle
 import com.lovecatstack.audioandvideoeditor.navigation.Destination
 import com.lovecatstack.audioandvideoeditor.utils.ConfigsUtils
 import com.lovecatstack.audioandvideoeditor.utils.FilesUtils
-import com.lovecatstack.audioandvideoeditor.viewmodel.ConfigViewModel
 
 @Composable
 fun ConfigScreen(
@@ -65,7 +70,7 @@ fun ConfigScreen(
     life.onLifeCreate {
         configViewModel.initConfig(context)
     }
-    ConfigScreen2_2(nextDestination, configViewModel)
+    ConfigScreen2(nextDestination, configViewModel)
 }
 
 
@@ -158,7 +163,7 @@ private fun showEditLanguageScreen(
 
 
 @Composable
-private fun ConfigScreen2_2(
+private fun ConfigScreen2(
     nextDestination: (route: String) -> Unit,
     configViewModel: ConfigViewModel
 ){
@@ -241,6 +246,30 @@ private fun ConfigScreen2_2(
             Spacer(modifier = Modifier.height(40.dp))
             Divider(color = Color.LightGray, thickness = 1.dp)
         }
+        Libx264SettingDialog(configViewModel)
+        //==== 设置页新增条目：libx264编码设置 ====
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable {
+                    configViewModel.showLibx264SettingDialog.value = true
+                }
+        ){
+            Spacer(modifier = Modifier.height(40.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    stringResource(id = R.string.encode_settings),
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            Spacer(modifier = Modifier.height(40.dp))
+            Divider(color = Color.LightGray, thickness = 1.dp)
+        }
+
         Column (
             modifier = Modifier
                 .fillMaxWidth()
@@ -366,7 +395,6 @@ private fun ConfigScreen2_2(
             Spacer(modifier = Modifier.height(40.dp))
             Divider(color = Color.LightGray, thickness = 1.dp)
         }
-        val context= LocalContext.current
         Column (
             modifier = Modifier
                 .fillMaxWidth()
@@ -656,510 +684,146 @@ fun clearFFmpegLogFiles(context: Context, prefix: String = "ffmpeg", suffix: Str
 
 
 
+
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ConfigScreen2(
-    activity: MainActivity,
-    configViewModel: ConfigViewModel
-){
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement= Arrangement.Center,
-        modifier = Modifier
-            .fillMaxWidth()
-    ) {
-        Spacer(modifier = Modifier.height(10.dp))
-        Button(onClick = {
-            configViewModel.editSizeForVideoEncodingTaskFlag.value=true
-        }) {
-            Text(text="${LocalContext.current.resources.getString(R.string.size_for_video_encoding_task_text)}:${configViewModel.sizeForVideoEncodingTaskText.value}")
+private fun Libx264SettingDialog(configViewModel: ConfigViewModel) {
+    if(!configViewModel.showLibx264SettingDialog.value) return
+
+    val context = LocalContext.current
+    // 弹窗内临时状态，不直接修改ViewModel，点确定才写入
+    var tempSelectPreset by remember { mutableStateOf(configViewModel.selectedX264Preset.value) }
+    var tempCrf by remember { mutableStateOf(configViewModel.selectedX264Crf.value) }
+    var expanded by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = { configViewModel.showLibx264SettingDialog.value = false },
+        title = { Text(stringResource(R.string.libx264_setting_title)) },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+            ) {
+                Text(
+                    text = stringResource(R.string.libx264_encode_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Text(stringResource(R.string.preset_label), fontWeight = FontWeight.Medium)
+                Text(
+                    stringResource(R.string.preset_tip),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                // preset单选列表
+                ExposedDropdownMenuBox(
+                    expanded = expanded,
+                    onExpandedChange = { expanded = !expanded },
+                    modifier = Modifier.height(80.dp),
+                ) {
+                    OutlinedTextField(
+                        value = stringResource(configViewModel.allX264PresetList.find { it.first== tempSelectPreset}?.second
+                            ?: R.string.preset_ultrafast),
+                        onValueChange = { },
+                        readOnly = true,
+                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                        modifier = Modifier
+                            .fillMaxWidth().menuAnchor()
+                    )
+                    ExposedDropdownMenu(
+                        expanded = expanded,
+                        onDismissRequest = { expanded = false }
+                    ) {
+                        configViewModel.allX264PresetList.forEach { item ->
+                            DropdownMenuItem(
+                                text = { Text(stringResource(id = item.second)) },
+                                onClick = {
+                                    tempSelectPreset = item.first
+                                    expanded = false
+                                }
+                            )
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(stringResource(R.string.crf_label), fontWeight = FontWeight.Medium)
+                Text(
+                    stringResource(R.string.crf_recommend_tip),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Text(text = "CRF: $tempCrf")
+                Slider(
+                    value = tempCrf.toFloat(),
+                    valueRange = configViewModel.MIN_CRF.toFloat()..configViewModel.MAX_CRF.toFloat(),
+                    steps = configViewModel.MAX_CRF - configViewModel.MIN_CRF,
+                    thumb = {
+                        SliderDefaults.Thumb(
+                            interactionSource = remember { MutableInteractionSource() },
+                            thumbSize = DpSize(20.dp, 20.dp),
+                            colors = SliderDefaults.colors(MaterialTheme.colorScheme.primary)
+                        )
+                    },
+                    track = { sliderState ->
+                        SliderDefaults.Track(
+                            colors = SliderDefaults.colors().copy(
+                                activeTrackColor = MaterialTheme.colorScheme.primary,
+                                inactiveTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.24f)
+                            ),
+                            sliderState = sliderState,
+                            thumbTrackGapSize = 0.dp
+                        )
+                    },
+                    onValueChange = { tempCrf = it.toInt() }
+                )
+
+                // CRF边界警告提示
+                val warnText = when{
+                    tempCrf < 18 -> stringResource(R.string.crf_warn_high_quality)
+                    tempCrf > 30 -> stringResource(R.string.crf_warn_low_quality)
+                    else -> null
+                }
+                warnText?.let {
+                    Text(
+                        text = it,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = {
+                configViewModel.showLibx264SettingDialog.value = false
+            }) {
+                Text(stringResource(android.R.string.cancel))
+            }
+        },
+        confirmButton = {
+            Row {
+                TextButton(onClick = {
+                    tempSelectPreset = configViewModel.DEFAULT_X264_PRESET
+                    tempCrf = configViewModel.DEFAULT_X264_CRF
+                }) {
+                    Text(stringResource(R.string.btn_reset_default))
+                }
+                Button(onClick = {
+                    // 确认：写入并持久化
+                    configViewModel.selectedX264Preset.value = tempSelectPreset
+                    configViewModel.selectedX264Crf.value = tempCrf
+                    ConfigsUtils.setLibx264Preset(context,tempSelectPreset)
+                    ConfigsUtils.setLibx264Crf(context,tempCrf)
+                    configViewModel.showLibx264SettingDialog.value = false
+                }) {
+                    Text(stringResource(android.R.string.ok))
+                }
+            }
         }
-        Spacer(modifier = Modifier.height(10.dp))
-        Button(onClick = {
-            configViewModel.editSizeForAudioEncodingTaskFlag.value=true
-        }) {
-            Text(text="${LocalContext.current.resources.getString(R.string.size_for_audio_encoding_task_text)}:${configViewModel.sizeForAudioEncodingTaskText.value}")
-        }
-//        Spacer(modifier = Modifier.height(10.dp))
-//        Button(onClick = {
-//            configViewModel.editSizeForMaxTasksNumFlag.value=true
-//        }) {
-//            Text(text="${LocalContext.current.resources.getString(R.string.size_for_max_tasks_num_text)}:${configViewModel.sizeForMaxTasksNumText.value}")
-//        }
-        Spacer(modifier = Modifier.height(10.dp))
-        Button(onClick = {
-            configViewModel.editLanguageFlag.value=true
-        }) {
-            Text(text="${LocalContext.current.getString(R.string.switch_language)}:${configViewModel.LanguageText .value}")
-        }
-        Spacer(modifier = Modifier.height(10.dp))
-        Text(text="${LocalContext.current.resources.getString(R.string.target_dir)}:${ConfigsUtils.target_dir}")
-    }
-    showEditSizeForVideoEncodingTaskScreen(configViewModel)
-    showEditSizeForAudioEncodingTaskScreen(configViewModel)
-    showEditSizeForMaxTasksNumScreen(configViewModel)
-    showEditLanguageScreen( configViewModel)
-}
-@Composable
-private fun showEditSizeForVideoEncodingTaskScreen(
-    configViewModel: ConfigViewModel
-){
-    val context=LocalContext.current
-    if(configViewModel.editSizeForVideoEncodingTaskFlag.value) {
-        AlertDialog(
-            onDismissRequest = { configViewModel.editSizeForVideoEncodingTaskFlag.value = false },
-            title = {
-                Text(text = LocalContext.current.resources.getString(R.string.set_cache_size))
-            },
-            text = {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement= Arrangement.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                ) {
-                    Row(
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()){
-                        Text(text = "10MB")
-                        Checkbox(
-                            checked =(configViewModel.checkSizeForVideoEncodingTaskFlag.value==0),
-                            onCheckedChange = {
-                                if(it){
-                                    configViewModel.checkSizeForVideoEncodingTaskFlag.value=0
-                                }
-                            },
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                    Row(
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()){
-                        Text(text = "50MB")
-                        Checkbox(
-                            checked =(configViewModel.checkSizeForVideoEncodingTaskFlag.value==1),
-                            onCheckedChange = {
-                                if(it){
-                                    configViewModel.checkSizeForVideoEncodingTaskFlag.value=1
-                                }
-                            },
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                    Row(
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()){
-                        Text(text = "100MB")
-                        Checkbox(
-                            checked =(configViewModel.checkSizeForVideoEncodingTaskFlag.value==2),
-                            onCheckedChange = {
-                                if(it){
-                                    configViewModel.checkSizeForVideoEncodingTaskFlag.value=2
-                                }
-                            },
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                    Row(
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()){
-                        Text(text = "500MB")
-                        Checkbox(
-                            checked =(configViewModel.checkSizeForVideoEncodingTaskFlag.value==3),
-                            onCheckedChange = {
-                                if(it){
-                                    configViewModel.checkSizeForVideoEncodingTaskFlag.value=3
-                                }
-                            },
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                    Row(
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()){
-                        Text(text = "1GB")
-                        Checkbox(
-                            checked =(configViewModel.checkSizeForVideoEncodingTaskFlag.value==4),
-                            onCheckedChange = {
-                                if(it){
-                                    configViewModel.checkSizeForVideoEncodingTaskFlag.value=4
-                                }
-                            },
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                    Row(
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()){
-                        Text(text = "2GB")
-                        Checkbox(
-                            checked =(configViewModel.checkSizeForVideoEncodingTaskFlag.value==5),
-                            onCheckedChange = {
-                                if(it){
-                                    configViewModel.checkSizeForVideoEncodingTaskFlag.value=5
-                                }
-                            },
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                    Row(
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()){
-                        Text(text = "3GB")
-                        Checkbox(
-                            checked =(configViewModel.checkSizeForVideoEncodingTaskFlag.value==6),
-                            onCheckedChange = {
-                                if(it){
-                                    configViewModel.checkSizeForVideoEncodingTaskFlag.value=6
-                                }
-                            },
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        configViewModel.setSizeForVideoEncodingTask(context)
-                        configViewModel.editSizeForVideoEncodingTaskFlag.value = false
-                    }
-                ) {
-                    Text(LocalContext.current.resources.getString(R.string.ok))
-                }
-
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        configViewModel.editSizeForVideoEncodingTaskFlag.value = false
-                    }
-                ) {
-                    Text(LocalContext.current.resources.getString(R.string.cancel))
-                }
-            })
-    }
-}
-
-@Composable
-private fun showEditSizeForAudioEncodingTaskScreen(
-    configViewModel: ConfigViewModel
-){
-    val context=LocalContext.current
-    if(configViewModel.editSizeForAudioEncodingTaskFlag.value) {
-        AlertDialog(
-            onDismissRequest = { configViewModel.editSizeForAudioEncodingTaskFlag.value = false },
-            title = {
-                Text(text =LocalContext.current.resources.getString(R.string.set_cache_size))
-            },
-            text = {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement= Arrangement.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                ) {
-                    Row(
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()){
-                        Text(text = "10MB")
-                        Checkbox(
-                            checked =(configViewModel.checkSizeForAudioEncodingTaskFlag.value==0),
-                            onCheckedChange = {
-                                if(it){
-                                    configViewModel.checkSizeForAudioEncodingTaskFlag.value=0
-                                }
-                            },
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                    Row(
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()){
-                        Text(text = "50MB")
-                        Checkbox(
-                            checked =(configViewModel.checkSizeForAudioEncodingTaskFlag.value==1),
-                            onCheckedChange = {
-                                if(it){
-                                    configViewModel.checkSizeForAudioEncodingTaskFlag.value=1
-                                }
-                            },
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                    Row(
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()){
-                        Text(text = "100MB")
-                        Checkbox(
-                            checked =(configViewModel.checkSizeForAudioEncodingTaskFlag.value==2),
-                            onCheckedChange = {
-                                if(it){
-                                    configViewModel.checkSizeForAudioEncodingTaskFlag.value=2
-                                }
-                            },
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                    Row(
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()){
-                        Text(text = "500MB")
-                        Checkbox(
-                            checked =(configViewModel.checkSizeForAudioEncodingTaskFlag.value==3),
-                            onCheckedChange = {
-                                if(it){
-                                    configViewModel.checkSizeForAudioEncodingTaskFlag.value=3
-                                }
-                            },
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                    Row(
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()){
-                        Text(text = "1GB")
-                        Checkbox(
-                            checked =(configViewModel.checkSizeForAudioEncodingTaskFlag.value==4),
-                            onCheckedChange = {
-                                if(it){
-                                    configViewModel.checkSizeForAudioEncodingTaskFlag.value=4
-                                }
-                            },
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                    Row(
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()){
-                        Text(text = "2GB")
-                        Checkbox(
-                            checked =(configViewModel.checkSizeForAudioEncodingTaskFlag.value==5),
-                            onCheckedChange = {
-                                if(it){
-                                    configViewModel.checkSizeForAudioEncodingTaskFlag.value=5
-                                }
-                            },
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                    Row(
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()){
-                        Text(text = "3GB")
-                        Checkbox(
-                            checked =(configViewModel.checkSizeForAudioEncodingTaskFlag.value==6),
-                            onCheckedChange = {
-                                if(it){
-                                    configViewModel.checkSizeForAudioEncodingTaskFlag.value=6
-                                }
-                            },
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        configViewModel.setSizeForAudioEncodingTask( context)
-                        configViewModel.editSizeForAudioEncodingTaskFlag.value = false
-                    }
-                ) {
-                    Text(LocalContext.current.getString(R.string.ok))
-                }
-
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        configViewModel.editSizeForAudioEncodingTaskFlag.value = false
-                    }
-                ) {
-                    Text(LocalContext.current.getString(R.string.cancel))
-                }
-            })
-    }
-}
-
-@Composable
-private fun showEditSizeForMaxTasksNumScreen(
-    configViewModel: ConfigViewModel
-){
-    val context=LocalContext.current
-    if(configViewModel.editSizeForMaxTasksNumFlag.value) {
-        AlertDialog(
-            onDismissRequest = { configViewModel.editSizeForMaxTasksNumFlag.value = false },
-            title = {
-                Text(text = LocalContext.current.resources.getString(R.string.size_for_max_tasks_num_text))
-            },
-            text = {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement= Arrangement.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                ) {
-                    Row(
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()){
-                        Text(text = "2")
-                        Checkbox(
-                            checked =(configViewModel.checkSizeForMaxTasksNumFlag.value==0),
-                            onCheckedChange = {
-                                if(it){
-                                    configViewModel.checkSizeForMaxTasksNumFlag.value=0
-                                }
-                            },
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                    Row(
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()){
-                        Text(text = "3")
-                        Checkbox(
-                            checked =(configViewModel.checkSizeForMaxTasksNumFlag.value==1),
-                            onCheckedChange = {
-                                if(it){
-                                    configViewModel.checkSizeForMaxTasksNumFlag.value=1
-                                }
-                            },
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                    Row(
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()){
-                        Text(text = "4")
-                        Checkbox(
-                            checked =(configViewModel.checkSizeForMaxTasksNumFlag.value==2),
-                            onCheckedChange = {
-                                if(it){
-                                    configViewModel.checkSizeForMaxTasksNumFlag.value=2
-                                }
-                            },
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                    Row(
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()){
-                        Text(text = "5")
-                        Checkbox(
-                            checked =(configViewModel.checkSizeForMaxTasksNumFlag.value==3),
-                            onCheckedChange = {
-                                if(it){
-                                    configViewModel.checkSizeForMaxTasksNumFlag.value=3
-                                }
-                            },
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                    Row(
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()){
-                        Text(text = "6")
-                        Checkbox(
-                            checked =(configViewModel.checkSizeForMaxTasksNumFlag.value==4),
-                            onCheckedChange = {
-                                if(it){
-                                    configViewModel.checkSizeForMaxTasksNumFlag.value=4
-                                }
-                            },
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                    Row(
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()){
-                        Text(text = "7")
-                        Checkbox(
-                            checked =(configViewModel.checkSizeForMaxTasksNumFlag.value==5),
-                            onCheckedChange = {
-                                if(it){
-                                    configViewModel.checkSizeForMaxTasksNumFlag.value=5
-                                }
-                            },
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                    Row(
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()){
-                        Text(text = "8")
-                        Checkbox(
-                            checked =(configViewModel.checkSizeForMaxTasksNumFlag.value==6),
-                            onCheckedChange = {
-                                if(it){
-                                    configViewModel.checkSizeForMaxTasksNumFlag.value=6
-                                }
-                            },
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        configViewModel.setMaxTasksNum( context)
-                        configViewModel.editSizeForMaxTasksNumFlag.value = false
-                    }
-                ) {
-                    Text(LocalContext.current.getString(R.string.ok))
-                }
-
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        configViewModel.editSizeForMaxTasksNumFlag.value = false
-                    }
-                ) {
-                    Text(LocalContext.current.getString(R.string.cancel))
-                }
-            })
-    }
+    )
 }

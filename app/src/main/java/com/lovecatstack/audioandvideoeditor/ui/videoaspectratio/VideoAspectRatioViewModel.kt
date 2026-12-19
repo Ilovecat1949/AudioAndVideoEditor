@@ -9,11 +9,15 @@ import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
 import com.lovecatstack.audioandvideoeditor.application.AppApplication
 import com.lovecatstack.audioandvideoeditor.entity.MediaInfo
+import com.lovecatstack.audioandvideoeditor.utils.ConfigsUtils
 import kotlinx.coroutines.launch
 
 class VideoAspectRatioViewModel: ViewModel() {
     private  val TAG="VideoAspectRatioViewModel"
     var mediaItem = mutableStateOf<MediaItem?>(null)
+    var isHardwareAcceleration by mutableStateOf(false)
+
+    var hardwareAccelerationSupported= ConfigsUtils.h264Decoder.usable && ConfigsUtils.h264Encoder.usable
 //        private set
     var videoScreenWidth: Int=0
     var videoScreenHeight: Int=0

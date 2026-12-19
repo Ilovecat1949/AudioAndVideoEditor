@@ -20,8 +20,8 @@ android {
         applicationId = "com.lovecatstack.audioandvideoeditor"
         minSdk = 24
         targetSdk = 36
-        versionCode = 14
-        versionName = "1.0.14"
+        versionCode = 15
+        versionName = "1.0.15"
         ndkVersion="25.1.8937393"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

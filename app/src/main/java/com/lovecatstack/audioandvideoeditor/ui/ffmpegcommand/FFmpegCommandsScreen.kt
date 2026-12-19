@@ -129,29 +129,31 @@ private fun CommandsEditor(
     ffmpegCommandsViewModel: FFmpegCommandsViewModel
 ) {
     val ctx = LocalContext.current
-    Column(
+    LazyColumn(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
         modifier = Modifier.fillMaxWidth()
     ) {
-        Spacer(modifier = Modifier.height(20.dp))
-        TextField(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height((LocalConfiguration.current.screenHeightDp - 250).dp),
-            value = ffmpegCommandsViewModel.command_args_str.value,
-            onValueChange = { ffmpegCommandsViewModel.command_args_str.value = it },
-            label = { Text(LocalContext.current.getString(R.string.edit_command_line)) }
-        )
-        Spacer(modifier = Modifier.height(20.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Button(onClick = {
-                startSelfFFmpegCommandsTask(ffmpegCommandsViewModel, ctx, onTaskSubmitted)
-            }) {
-                Text(text = LocalContext.current.getString(R.string.ok))
+        item {
+            Spacer(modifier = Modifier.height(20.dp))
+            TextField(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height((LocalConfiguration.current.screenHeightDp - 250).dp),
+                value = ffmpegCommandsViewModel.command_args_str.value,
+                onValueChange = { ffmpegCommandsViewModel.command_args_str.value = it },
+                label = { Text(LocalContext.current.getString(R.string.edit_command_line)) }
+            )
+            Spacer(modifier = Modifier.height(20.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Button(onClick = {
+                    startSelfFFmpegCommandsTask(ffmpegCommandsViewModel, ctx, onTaskSubmitted)
+                }) {
+                    Text(text = LocalContext.current.getString(R.string.ok))
+                }
             }
+            Spacer(modifier = Modifier.height(20.dp))
         }
-        Spacer(modifier = Modifier.height(20.dp))
     }
 }
 

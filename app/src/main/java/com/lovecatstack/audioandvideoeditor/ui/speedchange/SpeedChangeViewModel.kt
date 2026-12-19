@@ -10,12 +10,17 @@ import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import com.lovecatstack.audioandvideoeditor.application.AppApplication
 import com.lovecatstack.audioandvideoeditor.entity.MediaInfo
+import com.lovecatstack.audioandvideoeditor.utils.ConfigsUtils
 
 class SpeedChangeViewModel: ViewModel()  {
 
     var currentVideoUri by mutableStateOf<Uri?>(null)
         private set
     val info= MediaInfo()
+    var isHardwareAcceleration by mutableStateOf(false)
+
+    var hardwareAccelerationSupported= ConfigsUtils.h264Decoder.usable && ConfigsUtils.h264Encoder.usable
+
     private var exoPlayer: ExoPlayer? = null
     var initialize_source_flag by mutableStateOf(false)
     fun initializeSource(context: Context){

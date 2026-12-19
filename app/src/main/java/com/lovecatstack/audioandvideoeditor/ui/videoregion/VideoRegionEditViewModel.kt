@@ -17,6 +17,7 @@ import java.io.File
 import android.graphics.Canvas
 import android.graphics.Paint
 import androidx.compose.runtime.mutableIntStateOf
+import com.lovecatstack.audioandvideoeditor.utils.ConfigsUtils
 
 class VideoRegionEditViewModel : ViewModel() {
 
@@ -236,5 +237,9 @@ class VideoRegionEditViewModel : ViewModel() {
     init {
         updateMosaicTexture()
     }
+
+    var isHardwareAcceleration by mutableStateOf(false)
+
+    var hardwareAccelerationSupported= ConfigsUtils.h264Decoder.usable && ConfigsUtils.h264Encoder.usable
 }
 

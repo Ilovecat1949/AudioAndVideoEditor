@@ -23,7 +23,7 @@
     <string name="set_cache_size">设置缓存大小</string>
     <string name="ok">确定</string>
     <string name="cancel">取消</string>
-    <string name="encoder_and_decoder_information">编解码器信息</string>e
+    <string name="encoder_and_decoder_information">FFmpeg注册的编解码器信息</string>
     <string name="select_file">选择文件</string>
     <string name="video">视频</string>
     <string name="audio">音频</string>
@@ -513,4 +513,30 @@
     <string name="media_concat_res_1080p">高清 1080P (1920x1080)</string>
     <string name="media_concat_res_720p">标清 720P (1280x720)</string>
     <string name="media_concat_res_vertical">竖屏短视频 (1080x1920)</string>
+
+    <!-- libx264编码设置弹窗 -->
+    <string name="encode_settings">编码设置</string>
+    <string name="libx264_encode_desc">本配置仅在视频压缩、裁剪等功能（默认使用X264，非硬件加速）生效</string>
+    <string name="preset_label">preset（编码效率）</string>
+    <string name="preset_tip">越快编码耗时越短，但输出文件更大；越慢压缩越好，但手机耗时显著增加。</string>
+
+    <string name="preset_ultrafast">ultrafast（极速）</string>
+    <string name="preset_superfast">superfast（超级快）</string>
+    <string name="preset_veryfast">veryfast（很快）</string>
+    <string name="preset_faster">faster（较快）</string>
+    <string name="preset_fast">fast（快速）</string>
+    <string name="preset_medium">medium（平衡，默认）</string>
+    <string name="preset_slow">slow（慢）</string>
+    <string name="preset_slower">slower（更慢）</string>
+    <string name="preset_veryslow">veryslow（极慢，手机运行耗时很高）</string>
+    <string name="preset_placebo">placebo（极致压缩，几乎不适合手机设备）</string>
+
+    <string name="crf_label">CRF（画质控制，数值越小画质越高、文件体积越大）</string>
+    <string name="crf_recommend_tip">推荐区间：18‑28；默认值：23</string>
+    <string name="crf_warn_high_quality">⚠️ 高画质，会生成非常大的视频文件</string>
+    <string name="crf_warn_low_quality">⚠️ 画质会出现明显损失</string>
+
+    <string name="btn_reset_default">恢复默认</string>
+    <string name="libx264_setting_title">libx264编码设置（仅对X264软件编码生效）</string>
+
 </resources>

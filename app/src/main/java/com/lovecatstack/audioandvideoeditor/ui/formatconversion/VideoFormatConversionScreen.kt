@@ -495,15 +495,15 @@ private fun startConversion(
     else{
         if(viewModel.checkVideoFormatFlag.value>0){
             when(viewModel.videoFormatOptions[viewModel.checkVideoFormatFlag.value]){
-                "H.264(AVC)"->{video_cmd_str=video_cmd_str+"-vcodec libx264 -preset ultrafast -q:v 5 "}
-                "H.265(HEVC)"->{video_cmd_str=video_cmd_str+"-vcodec libx265 -preset ultrafast -q:v 5 "}
+                "H.264(AVC)"->{video_cmd_str=video_cmd_str+"-vcodec libx264 -preset ${ConfigsUtils.libx264_preset} -crf ${ConfigsUtils.libx264_crf} "}
+                "H.265(HEVC)"->{video_cmd_str=video_cmd_str+"-vcodec libx265 -preset ${ConfigsUtils.libx264_preset} -crf ${ConfigsUtils.libx264_crf} "}
                 "MPEG-1"->{video_cmd_str=video_cmd_str+"-vcodec mpeg1video  -q:v 5 "}
                 "MPEG-2"->{video_cmd_str=video_cmd_str+"-vcodec mpeg2video  -q:v 5 "}
                 "MPEG-4 Part 2"->{video_cmd_str=video_cmd_str+"-vcodec mpeg4  -q:v 5 "}
             }
         }
         else if(targetFormatSupport!!.videoCodecs.contains("H.264(AVC)")){
-            video_cmd_str=video_cmd_str+"-vcodec libx264 -preset ultrafast -q:v 5 "
+            video_cmd_str=video_cmd_str+"-vcodec libx264 -preset ${ConfigsUtils.libx264_preset} -crf ${ConfigsUtils.libx264_crf} "
         }
         //${viewModel.videoResolutionOptions[viewModel.checkVideoResolutionFlag.value]}
         if(viewModel.checkVideoResolutionFlag.value>0){

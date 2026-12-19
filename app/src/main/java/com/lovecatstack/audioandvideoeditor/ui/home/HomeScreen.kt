@@ -33,6 +33,7 @@ import com.lovecatstack.audioandvideoeditor.navigation.navigateSingleTopTo
 import com.lovecatstack.audioandvideoeditor.showAdResultActivity
 import com.lovecatstack.audioandvideoeditor.ui.avinfo.AVInfoScreen
 import com.lovecatstack.audioandvideoeditor.ui.avmerge.AudioVideoMergeScreen
+import com.lovecatstack.audioandvideoeditor.ui.config.ConfigScreen
 import com.lovecatstack.audioandvideoeditor.ui.extractaudio.ExtractAudioScreen
 import com.lovecatstack.audioandvideoeditor.ui.ffmpegcommand.FFmpegCommandsScreen
 import com.lovecatstack.audioandvideoeditor.ui.ffmpeginfo.FFmpegInfoScreen

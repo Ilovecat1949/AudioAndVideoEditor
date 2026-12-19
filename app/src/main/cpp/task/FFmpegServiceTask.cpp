@@ -92,7 +92,7 @@ int FFmpegServiceTask::getState() {
     if(job_flag!=0 && cancel_flag!=0){
         return 2;
     }
-    else if(job_flag!=0 && m_ret==1){
+    else if(job_flag!=0 && m_ret!=0){
         return -1;
     }
     else{
