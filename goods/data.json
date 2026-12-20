@@ -1,5 +1,28 @@
 [
     {
+   "date": "2026-12-20",
+    "items": [
+      {
+        "title": "YTDLnis",
+        "tags": ["视频/音频下载器","开源免费"],
+        "desc": "YTDLnis 是一款免费且开源的视频/音频下载器，使用 yt-dlp ，支持 Android 7.0 及以上版本。",
+        "link": "https://ytdlnis.org/"
+      },
+      {
+        "title": "HivisionIDPhotos",
+        "tags": ["AI证件照制作","开源"],
+        "desc": "HivisionIDPhoto 旨在开发一种实用、系统性的证件照智能制作算法。它利用一套完善的AI模型工作流程，实现对多种用户拍照场景的识别、抠图与证件照生成。",
+        "link": "https://github.com/Zeyi-Lin/HivisionIDPhotos"
+      },
+      {
+        "title": "PDFMathTranslate",
+        "tags": ["PDF文档翻译","开源"],
+        "desc": "基于 AI 完整保留排版的 PDF 文档全文双语翻译，支持 Google/DeepL/Ollama/OpenAI 等服务，提供 CLI/GUI/MCP/Docker/Zotero",
+        "link": "https://pdf2zh.com/"
+      }                       
+    ] 
+  },    
+    {
    "date": "2026-11-15",
     "items": [
       {
